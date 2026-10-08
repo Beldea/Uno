@@ -49,7 +49,7 @@ public class Partita {
         try {
             Thread.sleep(4000);
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            e.printStackTrace();
         }
     }
  
