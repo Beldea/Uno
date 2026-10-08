@@ -47,72 +47,83 @@ public class Partita {
  
     private void pausa() {
         try {
-            Thread.sleep(4000);
+            Thread.sleep(500);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
     }
  
     public void gioca() {
-        System.out.println("Carta iniziale sul piatto: " + piatto.cima());
+    System.out.println("Carta iniziale sul piatto: " + piatto.cima());
+    System.out.println();
+
+    for (int turno = 1; turno <= MAX_TURNI; turno++) {
+        pausa();
+        System.out.println("-----------------------------------------------------------");
+        giocatori.stampaMani();
         System.out.println();
- 
-        for (int turno = 1; turno <= MAX_TURNI; turno++) {
-            pausa();
-            System.out.println("-----------------------------------------------------------");
-            giocatori.stampaMani();
-            System.out.println();
- 
-            Giocatore g = giocatori.getCorrente();
-            Carta cima = piatto.cima();
- 
-            System.out.println("Turno " + turno + " - Giocatore " + g.getNumeroGiocatore()
-                    + " (" + g.getMano().size() + " carte) || cima: " + cima
-                    + (malus > 0 ? " || MALUS +" + malus : ""));
- 
-            Carta giocata = g.getMano().rimuoviGiocabileCasuale(cima, malus > 0);
- 
-            if (giocata == null) {
-                int n = (malus > 0) ? malus : 1;
-                if (n == 1) {
-                    System.out.println("  non può giocare, pesca 1 carta");
-                        } else {
-                        System.out.println("  non può giocare, pesca " + n + " carte");
-                }
-                pescaN(g, n);
-                malus = 0;
-                giocatori.avanza();
-                continue;
-            }
- 
-            piatto.push(giocata);
-            System.out.println("  cala: " + giocata);
- 
-            if (g.getMano().isEmpty()) {
-                System.out.println();
-                System.out.println("*** Il giocatore " + g.getNumeroGiocatore() + " ha finito le carte e VINCE");
-                return;
-            }
- 
-            switch (giocata.getNumero()) {
-                case Regole.PESCA_DUE:
-                    malus += 2;
-                    giocatori.avanza();
-                    break;
-                case Regole.INVERTI:
-                    giocatori.inverti();
-                    System.out.println("  il giro cambia senso (" + (giocatori.isOrario() ? "orario" : "antiorario") + ")");
-                    giocatori.avanza();
-                    break;
-                case Regole.SALTA:
-                    giocatori.avanza();
-                    System.out.println("  salta il giocatore " + giocatori.getCorrente().getNumeroGiocatore());
-                    giocatori.avanza();
-                    break;
-                default:
-                    giocatori.avanza();
-            }
+
+        Giocatore g = giocatori.getCorrente();
+        Carta cima = piatto.cima();
+
+        String testoMalus = "";
+        if (malus > 0) {
+            testoMalus = " || MALUS +" + malus;
         }
-        System.out.println("Partita interrotta: raggiunto il numero massimo di turni.");
+        System.out.println("Turno " + turno + " - Giocatore " + g.getNumeroGiocatore()
+                + " (" + g.getMano().size() + " carte) || cima: " + cima
+                + testoMalus);
+
+        Carta giocata = g.getMano().rimuoviGiocabileCasuale(cima, malus > 0);
+
+        if (giocata == null) {
+            int n = 1;
+            if (malus > 0) {
+                n = malus;
+            }
+            if (n == 1) {
+                System.out.println("  non può giocare, pesca 1 carta");
+            } else {
+                System.out.println("  non può giocare, pesca " + n + " carte");
+            }
+            pescaN(g, n);
+            malus = 0;
+            giocatori.avanza();
+            continue;
+        }
+
+        piatto.push(giocata);
+        System.out.println("  cala: " + giocata);
+
+        if (g.getMano().isEmpty()) {
+            System.out.println();
+            System.out.println("*** Il giocatore " + g.getNumeroGiocatore() + " ha finito le carte e VINCE");
+            return;
+        }
+
+        switch (giocata.getNumero()) {
+            case Regole.PESCA_DUE:
+                malus += 2;
+                giocatori.avanza();
+                break;
+            case Regole.INVERTI:
+                giocatori.inverti();
+                if (giocatori.isOrario()) {
+                    System.out.println("  il giro cambia senso (orario)");
+                } else {
+                    System.out.println("  il giro cambia senso (antiorario)");
+                }
+                giocatori.avanza();
+                break;
+            case Regole.SALTA:
+                giocatori.avanza();
+                System.out.println("  salta il giocatore " + giocatori.getCorrente().getNumeroGiocatore());
+                giocatori.avanza();
+                break;
+            default:
+                giocatori.avanza();
+        }
     }
+    System.out.println("Partita interrotta: raggiunto il numero massimo di turni.");
+}
 }

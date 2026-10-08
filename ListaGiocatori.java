@@ -27,8 +27,12 @@ public class ListaGiocatori {
     }
  
     public void avanza() {
-        corrente = orario ? corrente.getNext() : corrente.getPrev();
+    if (orario) {
+        corrente = corrente.getNext();
+    } else {
+        corrente = corrente.getPrev();
     }
+}
  
     public void inverti() {
         orario = !orario;
